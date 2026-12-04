@@ -27,6 +27,8 @@ object_preselection:
     msd: 50.0
     jetId: 2
     nmu: 1
+    # samples (name prefixes) without the muon-in-jet requirement
+    nmu_exempt_samples: ["GluGluHHto4B"]
     #nsubjet: 2
     #nmusj: 1
     #dimuon_pt_ratio: 0.6

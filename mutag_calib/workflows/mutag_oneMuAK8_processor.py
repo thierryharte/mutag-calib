@@ -9,6 +9,11 @@ class mutagAnalysisOneMuonInAK8Processor(mutagAnalysisProcessor):
     def apply_object_preselection(self, variation):
         super().apply_object_preselection(variation)
 
+        # Samples listed in FatJet.nmu_exempt_samples (e.g. the HH signal) keep all FatJetGood
+        exempt = self.params.object_preselection["FatJet"].get("nmu_exempt_samples", None) or []
+        if any(self._sample.startswith(s) for s in exempt):
+            return
+
         mask_name = "FatJetGoodNMuon1"
         cuts_mutag = {
             mask_name : [mutag_fatjet_sel(nmu=self.params.object_preselection["FatJet"]["nmu"])],

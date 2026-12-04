@@ -163,6 +163,23 @@ multicuts = [
              cuts_names=cuts_names_tagger),
 ]
 
+# 3D (log sum SV mass, TXbb, tau21) histogram, filled only in the pass regions and for the
+# b-template + signal samples: needed by scripts/plot_txbb_postfit.py to reweight each jet with
+# the post-/pre-fit ratio of the SV-mass bin it falls in and project onto the TXbb score.
+# Name starts with FatJetGood_ so it gets the same 3D (pt, eta, tau21) weights as the templates.
+_txbb_bins = np.round(np.concatenate([np.linspace(0.65, 0.95, 31), np.linspace(0.9525, 1.0, 20)]), 4).tolist()
+variables["FatJetGood_logsumcorrSVmass_XbbVsQCD_tau21"] = HistConf(
+    [ Axis(coll="FatJetGood", field="logsumcorrSVmass", label=r"log($\sum({m^{corr}_{SV}})$)", bins=42, start=-2.4, stop=6),
+      Axis(coll="FatJetGood", field="globalParT3_XbbVsQCD", label=r"globalParT3 $T_{Xbb}$", type="variable", bins=_txbb_bins),
+      Axis(coll="FatJetGood", field="tau21", label=r"$\tau_{21}$", type="variable", bins=[0, 0.3, 1.0]) ],
+    variations=False,
+    only_samples=["QCD_MuEnriched", "VJets", "TTto4Q", "SingleTop",
+                  "GluGluHHto4B_Par-c2-0p00-kl-1p00-kt-1p00_TuneCP5_13p6TeV_powheg-pythia8"],
+    only_categories=[f"{m}_{p}_{t}" for m in cuts_names_msd for p in cuts_names_pt
+                     for t in cuts_names_tagger if t.endswith("-pass")],
+)
+workflow_options["histograms_to_reweigh"]["by_pos"]["all"].append("FatJetGood_logsumcorrSVmass_XbbVsQCD_tau21")
+
 cfg = Configurator(
     parameters = parameters,
     datasets = {
